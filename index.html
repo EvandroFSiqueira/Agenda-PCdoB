@@ -1,1102 +1,167 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agendamento de Espaços — PCdoB</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --red:       #d62020;
-      --red-dark:  #a81515;
-      --red-deep:  #7a0d0d;
-      --yellow:    #f5d000;
-      --yellow-lt: #fff3a0;
-      --black:     #111010;
-      --surface:   #1c0d0d;
-      --surface-2: #261010;
-      --surface-3: #311414;
-      --border:    rgba(245,208,0,.18);
-      --border-2:  rgba(255,255,255,.08);
-      --text:      #f5ece0;
-      --muted:     rgba(245,236,224,.55);
-      --danger:    #ff4444;
-      --danger-bg: rgba(255,68,68,.12);
-      --success:   #5fd68a;
-      --success-bg:rgba(95,214,138,.1);
-      --warn:      var(--yellow);
-      --warn-bg:   rgba(245,208,0,.1);
-      --radius:    12px;
-      --shadow:    0 4px 24px rgba(0,0,0,.45);
-      --shadow-lg: 0 8px 40px rgba(0,0,0,.6);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--black);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* ── HEADER ── */
-    .site-header {
-      background: var(--red);
-      background-image:
-        repeating-linear-gradient(
-          -45deg,
-          transparent,
-          transparent 18px,
-          rgba(0,0,0,.06) 18px,
-          rgba(0,0,0,.06) 36px
-        );
-      border-bottom: 4px solid var(--yellow);
-      padding: 0;
-      position: relative;
-      overflow: hidden;
-    }
-    .site-header::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(0,0,0,.25) 0%, transparent 60%);
-      pointer-events: none;
-    }
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      gap: 0;
-      position: relative;
-      z-index: 1;
-      min-height: 110px;
-    }
-
-    /* Logo embed as SVG-like inline block */
-    .logo-block {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 20px 16px 0;
-      border-right: 2px solid rgba(245,208,0,.35);
-      margin-right: 24px;
-      flex-shrink: 0;
-    }
-    .logo-hammer-sickle {
-      font-size: 44px;
-      line-height: 1;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));
-    }
-    .logo-text-block {
-      display: flex;
-      flex-direction: column;
-      line-height: 1;
-    }
-    .logo-pcdob {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 38px;
-      color: var(--yellow);
-      letter-spacing: 2px;
-      text-shadow: 2px 2px 0 rgba(0,0,0,.4);
-    }
-    .logo-partido {
-      font-size: 9px;
-      font-weight: 700;
-      color: rgba(255,255,255,.75);
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      margin-top: 1px;
-    }
-
-    .header-titles {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    h1 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 34px;
-      color: #fff;
-      letter-spacing: 2px;
-      text-shadow: 1px 2px 6px rgba(0,0,0,.5);
-      line-height: 1;
-    }
-    h1 span { color: var(--yellow); }
-    .subtitle {
-      color: rgba(255,255,255,.7);
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: .3px;
-    }
-
-    /* red star deco */
-    .star-deco {
-      position: absolute;
-      right: 24px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 80px;
-      opacity: .07;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* ── WRAP ── */
-    .wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 24px 48px;
-    }
-
-    /* ── TOOLBAR ── */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-bottom: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 16px 20px;
-    }
-    .left-tools, .right-tools {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    .date-nav {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--yellow);
-      text-transform: uppercase;
-      letter-spacing: .9px;
-    }
-    input, select, textarea, button { font: inherit; }
-
-    input[type="date"], input[type="time"], input[type="text"], textarea {
-      padding: 10px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
-      transition: border-color .18s, box-shadow .18s;
-      outline: none;
-    }
-    input[type="date"]:focus, input[type="time"]:focus,
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--yellow);
-      box-shadow: 0 0 0 3px rgba(245,208,0,.12);
-    }
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) sepia(1) saturate(5) hue-rotate(0deg);
-      opacity: .6;
-      cursor: pointer;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      transition: background .15s, transform .1s, box-shadow .15s;
-      letter-spacing: .3px;
-    }
-    button:active { transform: scale(.97); }
-
-    .btn-primary {
-      background: var(--yellow);
-      color: var(--black);
-    }
-    .btn-primary:hover {
-      background: #ffe81a;
-      box-shadow: 0 4px 16px rgba(245,208,0,.35);
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-2);
-    }
-    .btn-secondary:hover { background: var(--surface-3); }
-    .btn-icon {
-      width: 40px; height: 40px;
-      display: flex; align-items: center; justify-content: center;
-      padding: 0;
-      font-size: 18px;
-      font-weight: 900;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--yellow);
-    }
-    .btn-icon:hover { background: var(--surface-3); }
-
-    /* ── NOTICE ── */
-    .notice {
-      margin: 0 0 18px;
-      padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      display: none;
-      animation: slideIn .22s ease;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .notice.show { display: flex; align-items: center; gap: 10px; }
-    .notice.ok   { background: var(--success-bg); color: var(--success); border: 1px solid rgba(95,214,138,.3); }
-    .notice.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,208,0,.3); }
-    .notice.err  { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(255,68,68,.3); }
-    .notice-icon { font-size: 18px; flex-shrink: 0; }
-
-    /* ── PANEL ── */
-    .panel {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 22px;
-      animation: fadeUp .3s ease both;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* red accent stripe on left of card */
-    .card { position: relative; overflow: hidden; }
-    .card::before {
-      content: '';
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 3px;
-      background: linear-gradient(to bottom, var(--yellow), var(--red));
-      border-radius: 3px 0 0 3px;
-    }
-
-    .card h2 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 20px;
-      font-weight: 400;
-      color: var(--yellow);
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      letter-spacing: 1.5px;
-    }
-    .card h2 .card-icon {
-      width: 30px; height: 30px;
-      background: rgba(245,208,0,.1);
-      border: 1px solid rgba(245,208,0,.25);
-      border-radius: 7px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px;
-    }
-
-    /* ── FORM ── */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 13px;
-    }
-    .form-grid .full { grid-column: 1 / -1; }
-    .form-grid .field label { display: block; margin-bottom: 5px; }
-    .form-grid .field input,
-    .form-grid .field textarea { width: 100%; }
-    textarea { resize: vertical; }
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .actions .btn-primary { flex: 1; }
-
-    /* ── DAY HEADER ── */
-    .day-header { margin-bottom: 18px; }
-    .day-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 24px;
-      font-weight: 400;
-      color: #fff;
-      text-transform: capitalize;
-      line-height: 1.2;
-      letter-spacing: 1.5px;
-    }
-    .day-subtitle {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 4px;
-    }
-    .legend {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .tag {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex; align-items: center; gap: 5px;
-      letter-spacing: .4px;
-    }
-    .tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .tag.normal { background: rgba(245,208,0,.08); border-color: rgba(245,208,0,.3); color: var(--yellow); }
-    .tag.normal::before { background: var(--yellow); }
-    .tag.conflict { background: var(--danger-bg); border-color: rgba(255,68,68,.3); color: var(--danger); }
-    .tag.conflict::before { background: var(--danger); }
-
-    /* ── TIMELINE ── */
-    .timeline-wrap { position: relative; margin-bottom: 22px; }
-    .timeline-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: .8px;
-      margin-bottom: 8px;
-    }
-    .timeline {
-      position: relative;
-      background: var(--surface-2);
-      border-radius: 10px;
-      height: 54px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .timeline-hour {
-      position: absolute;
-      top: 0; bottom: 0;
-      border-left: 1px dashed rgba(255,255,255,.1);
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: 3px;
-    }
-    .timeline-hour span {
-      font-size: 9px;
-      color: var(--muted);
-      padding-left: 3px;
-      font-weight: 700;
-    }
-    .tl-block {
-      position: absolute;
-      top: 8px; bottom: 8px;
-      border-radius: 6px;
-      opacity: .9;
-      cursor: pointer;
-      transition: opacity .15s, transform .15s;
-      display: flex;
-      align-items: center;
-      padding: 0 6px;
-      overflow: hidden;
-    }
-    .tl-block:hover { opacity: 1; transform: scaleY(1.05); }
-    .tl-block.ok { background: var(--yellow); }
-    .tl-block.conflict { background: var(--danger); }
-    .tl-block span {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--black);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tl-block.conflict span { color: #fff; }
-    .tl-now {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 2px;
-      background: var(--red);
-      z-index: 5;
-    }
-    .tl-now::after {
-      content: '';
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--red);
-    }
-
-    /* ── EVENTS ── */
-    .schedule { display: grid; gap: 10px; }
-    .event {
-      border: 1px solid rgba(245,208,0,.2);
-      background: var(--surface-2);
-      border-left: 4px solid var(--yellow);
-      border-radius: 10px;
-      padding: 14px;
-      transition: box-shadow .2s, transform .2s;
-      animation: fadeUp .25s ease both;
-    }
-    .event:hover { box-shadow: 0 4px 20px rgba(245,208,0,.1); transform: translateY(-1px); }
-    .event.conflict {
-      background: rgba(255,68,68,.05);
-      border-color: rgba(255,68,68,.3);
-      border-left-color: var(--danger);
-    }
-    .event-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-    .event-title {
-      font-weight: 700;
-      font-size: 15px;
-      line-height: 1.3;
-      color: #fff;
-    }
-    .pill {
-      font-size: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      font-weight: 700;
-      flex-shrink: 0;
-      letter-spacing: .4px;
-    }
-    .pill.ok { background: rgba(245,208,0,.15); color: var(--yellow); border: 1px solid rgba(245,208,0,.3); }
-    .pill.conflict { background: rgba(255,68,68,.15); color: var(--danger); border: 1px solid rgba(255,68,68,.3); }
-    .event-meta {
-      font-size: 13px;
-      color: var(--muted);
-      display: grid;
-      gap: 3px;
-    }
-    .event-meta .row { display: flex; gap: 6px; align-items: baseline; }
-    .event-meta strong {
-      color: rgba(245,208,0,.6);
-      font-weight: 700;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: .6px;
-    }
-    .event-notes {
-      margin-top: 6px;
-      font-size: 13px;
-      color: var(--muted);
-      font-style: italic;
-      padding-top: 6px;
-      border-top: 1px dashed rgba(255,255,255,.1);
-    }
-    .empty {
-      color: var(--muted);
-      background: var(--surface-2);
-      border: 1.5px dashed rgba(255,255,255,.1);
-      border-radius: 10px;
-      padding: 30px;
-      text-align: center;
-      font-size: 14px;
-    }
-    .empty-icon { font-size: 32px; margin-bottom: 10px; }
-
-    /* ── TABLE ── */
-    .table-section { margin-top: 26px; }
-    .table-section h3 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 18px;
-      font-weight: 400;
-      color: var(--yellow);
-      letter-spacing: 1.5px;
-      margin-bottom: 10px;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 11px 14px;
-      vertical-align: middle;
-    }
-    th {
-      color: var(--yellow);
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .8px;
-      background: var(--surface-3);
-      border-bottom: 1px solid var(--border);
-    }
-    td {
-      border-bottom: 1px solid rgba(255,255,255,.05);
-      color: var(--text);
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--surface-2); }
-    .row-conflict td { background: rgba(255,68,68,.04); }
-    .row-conflict:hover td { background: rgba(255,68,68,.08); }
-    .conflict-badge {
-      display: inline-block;
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid rgba(255,68,68,.3);
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 7px;
-      margin-left: 5px;
-      vertical-align: middle;
-      text-transform: uppercase;
-      letter-spacing: .4px;
-    }
-    .mini-btn {
-      padding: 5px 10px;
-      font-size: 11px;
-      border-radius: 6px;
-      margin-right: 4px;
-      font-weight: 700;
-      letter-spacing: .3px;
-    }
-    .btn-delete { background: rgba(255,68,68,.12); color: var(--danger); border: 1px solid rgba(255,68,68,.25); }
-    .btn-delete:hover { background: rgba(255,68,68,.22); }
-    .btn-edit { background: rgba(245,208,0,.1); color: var(--yellow); border: 1px solid rgba(245,208,0,.25); }
-    .btn-edit:hover { background: rgba(245,208,0,.18); }
-
-    /* ── FOOTER ── */
-    .site-footer {
-      background: var(--surface);
-      border-top: 3px solid var(--red);
-      padding: 14px 24px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: .4px;
-    }
-    .site-footer span { color: var(--yellow); font-weight: 700; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 980px) {
-      .panel { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .wrap { padding: 14px; }
-      .toolbar { padding: 12px; }
-      .event-top { flex-direction: column; }
-      h1 { font-size: 24px; }
-      .logo-pcdob { font-size: 28px; }
-      .logo-hammer-sickle { font-size: 34px; }
-      .star-deco { display: none; }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- ── HEADER ── -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="logo-block">
-        <div class="logo-hammer-sickle">☭</div>
-        <div class="logo-text-block">
-          <div class="logo-pcdob">PCdoB</div>
-          <div class="logo-partido">Partido Comunista do Brasil</div>
-        </div>
-      </div>
-      <div class="header-titles">
-        <h1>Agendamento — <span>Espaços</span></h1>
-        <p class="subtitle">Gerencie reservas com detecção automática de conflitos de horário</p>
-      </div>
-    </div>
-    <div class="star-deco">★</div>
-  </header>
-
-  <div class="wrap">
-
-    <!-- ── TOOLBAR ── -->
-    <div class="toolbar">
-      <div class="left-tools">
-        <div class="field">
-          <label for="viewDate">Visualizar data</label>
-          <div class="date-nav">
-            <button class="btn-icon" id="prevDayBtn" title="Dia anterior">‹</button>
-            <input type="date" id="viewDate" />
-            <button class="btn-icon" id="nextDayBtn" title="Próximo dia">›</button>
-          </div>
-        </div>
-        <button class="btn-secondary" id="todayBtn">Hoje</button>
-      </div>
-      <div class="right-tools">
-        <button class="btn-secondary" id="exportBtn">⬇ Exportar</button>
-        <label class="btn-primary" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:.3px;transition:background .15s,box-shadow .15s;background:var(--yellow);color:var(--black);">
-          ⬆ Importar
-          <input type="file" id="importFile" accept="application/json" style="display:none;" />
-        </label>
-      </div>
-    </div>
-
-    <div id="notice" class="notice"></div>
-
-    <div class="panel">
-
-      <!-- ── FORM ── -->
-      <section class="card" style="animation-delay:.05s">
-        <h2><span class="card-icon">✏️</span> <span id="formTitle">Nova reserva</span></h2>
-        <div class="form-grid">
-          <div class="full field">
-            <label for="title">Título / atividade</label>
-            <input id="title" type="text" placeholder="Ex.: Reunião de planejamento" />
-          </div>
-          <div class="field">
-            <label for="responsavel">Responsável</label>
-            <input id="responsavel" type="text" placeholder="Nome" />
-          </div>
-          <div class="field">
-            <label for="date">Data</label>
-            <input id="date" type="date" />
-          </div>
-          <div class="field">
-            <label for="start">Início</label>
-            <input id="start" type="time" />
-          </div>
-          <div class="field">
-            <label for="end">Fim</label>
-            <input id="end" type="time" />
-          </div>
-          <div class="full field">
-            <label for="notes">Observações</label>
-            <textarea id="notes" rows="3" placeholder="Informações adicionais..."></textarea>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn-primary" id="saveBtn">💾 Salvar reserva</button>
-          <button class="btn-secondary" id="clearBtn">Limpar</button>
-        </div>
-      </section>
-
-      <!-- ── DAY VIEW ── -->
-      <section class="card" style="animation-delay:.1s">
-        <div class="legend">
-          <span class="tag normal">Reserva normal</span>
-          <span class="tag conflict">Conflito de horário</span>
-        </div>
-
-        <div class="day-header">
-          <div class="day-title" id="selectedDateTitle"></div>
-          <div class="day-subtitle" id="daySubtitle">As reservas sobrepostas ficam marcadas em vermelho.</div>
-        </div>
-
-        <div class="timeline-wrap" id="timelineWrap"></div>
-        <div id="schedule" class="schedule"></div>
-
-        <div class="table-section">
-          <h3>📋 Todas as reservas</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Horário</th>
-                  <th>Responsável</th>
-                  <th>Atividade</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="listBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </div>
-
-  <!-- ── FOOTER ── -->
-  <footer class="site-footer">
-    <span>PCdoB</span> — Partido Comunista do Brasil · Sistema de Agendamento de Espaços
-  </footer>
-
-  <script>
-    const storageKey = 'agendaSalaReuniaoV2';
-    let editingId = null;
-
-    const $ = (id) => document.getElementById(id);
-    const fields = {
-      title: $('title'),
-      responsavel: $('responsavel'),
-      date: $('date'),
-      start: $('start'),
-      end: $('end'),
-      notes: $('notes')
-    };
-
-    function todayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        return raw ? JSON.parse(raw) : seedData();
-      } catch { return seedData(); }
-    }
-
-    function saveData(data) {
-      localStorage.setItem(storageKey, JSON.stringify(data));
-    }
-
-    function seedData() {
-      const d = todayISO();
-      const items = [
-        { id: crypto.randomUUID(), title: 'Reunião da Equipe', responsavel: 'João', date: d, start: '09:00', end: '11:00', notes: 'Discussão de metas' },
-        { id: crypto.randomUUID(), title: 'Reunião campanha Vivian', responsavel: 'Evandro', date: d, start: '10:00', end: '12:00', notes: 'Conflita com a reunião da equipe' },
-        { id: crypto.randomUUID(), title: 'Atendimento com cliente', responsavel: 'Maria', date: d, start: '14:00', end: '15:00', notes: '' }
-      ];
-      saveData(items);
-      return items;
-    }
-
-    let bookings = loadData();
-
-    function parseMinutes(time) {
-      const [h, m] = time.split(':').map(Number);
-      return h * 60 + m;
-    }
-
-    function overlaps(a, b) {
-      if (a.date !== b.date) return false;
-      return parseMinutes(a.start) < parseMinutes(b.end) && parseMinutes(a.end) > parseMinutes(b.start);
-    }
-
-    function computeConflicts(items) {
-      return items.map(item => {
-        const hasConflict = items.some(other => other.id !== item.id && overlaps(item, other));
-        return { ...item, hasConflict };
-      });
-    }
-
-    function formatDateBR(iso) {
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function formatDateLong(iso) {
-      const date = new Date(iso + 'T00:00:00');
-      return date.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-    }
-
-    function sortBookings(items) {
-      return [...items].sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return a.start.localeCompare(b.start);
-      });
-    }
-
-    function showNotice(msg, type = 'ok') {
-      const icons = { ok: '✅', warn: '⚠️', err: '❌' };
-      const n = $('notice');
-      n.className = `notice show ${type}`;
-      n.innerHTML = `<span class="notice-icon">${icons[type]}</span><span>${msg}</span>`;
-      clearTimeout(n._t);
-      if (type === 'ok') n._t = setTimeout(() => clearNotice(), 4000);
-    }
-
-    function clearNotice() {
-      const n = $('notice');
-      n.className = 'notice';
-      n.textContent = '';
-    }
-
-    function clearForm() {
-      editingId = null;
-      $('formTitle').textContent = 'Nova reserva';
-      fields.title.value = '';
-      fields.responsavel.value = '';
-      fields.date.value = $('viewDate').value || todayISO();
-      fields.start.value = '';
-      fields.end.value = '';
-      fields.notes.value = '';
-    }
-
-    function renderTimeline(dayItems) {
-      const wrap = $('timelineWrap');
-      if (!dayItems.length) { wrap.innerHTML = ''; return; }
-
-      const START_H = 7, END_H = 20;
-      const totalMin = (END_H - START_H) * 60;
-
-      const toPercent = (time) => {
-        const min = parseMinutes(time) - START_H * 60;
-        return Math.max(0, Math.min(100, (min / totalMin) * 100));
-      };
-
-      let hoursHtml = '';
-      for (let h = START_H; h <= END_H; h++) {
-        const pct = ((h - START_H) / (END_H - START_H)) * 100;
-        hoursHtml += `<div class="timeline-hour" style="left:${pct}%"><span>${h}h</span></div>`;
-      }
-
-      let blocksHtml = '';
-      dayItems.forEach(item => {
-        const left = toPercent(item.start);
-        const right = toPercent(item.end);
-        const width = right - left;
-        if (width <= 0) return;
-        const cls = item.hasConflict ? 'conflict' : 'ok';
-        blocksHtml += `<div class="tl-block ${cls}" style="left:${left}%;width:${width}%;" title="${escapeHtml(item.title)} (${item.start}–${item.end})"><span>${escapeHtml(item.title)}</span></div>`;
-      });
-
-      let nowHtml = '';
-      const selectedDate = $('viewDate').value || todayISO();
-      if (selectedDate === todayISO()) {
-        const now = new Date();
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-        const nowPct = ((nowMin - START_H * 60) / totalMin) * 100;
-        if (nowPct >= 0 && nowPct <= 100) {
-          nowHtml = `<div class="tl-now" style="left:${nowPct}%;"></div>`;
-        }
-      }
-
-      wrap.innerHTML = `
-        <div class="timeline-label">Linha do tempo do dia</div>
-        <div class="timeline">${hoursHtml}${blocksHtml}${nowHtml}</div>
-      `;
-    }
-
-    function render() {
-      clearNotice();
-      const all = computeConflicts(sortBookings(bookings));
-      const selectedDate = $('viewDate').value || todayISO();
-      $('selectedDateTitle').textContent = formatDateLong(selectedDate);
-
-      const isToday = selectedDate === todayISO();
-      $('daySubtitle').textContent = isToday
-        ? 'Hoje · Reservas sobrepostas ficam marcadas em vermelho.'
-        : 'Reservas sobrepostas ficam marcadas em vermelho.';
-
-      const dayItems = all.filter(i => i.date === selectedDate).sort((a, b) => a.start.localeCompare(b.start));
-      renderTimeline(dayItems);
-
-      const schedule = $('schedule');
-      schedule.innerHTML = '';
-
-      if (!dayItems.length) {
-        schedule.innerHTML = `
-          <div class="empty">
-            <div class="empty-icon">📭</div>
-            <div>Nenhuma reserva para esta data.</div>
-          </div>`;
-      } else {
-        dayItems.forEach((item, i) => {
-          const div = document.createElement('div');
-          div.className = 'event' + (item.hasConflict ? ' conflict' : '');
-          div.style.animationDelay = `${i * 0.06}s`;
-          const notesHtml = item.notes ? `<div class="event-notes">${escapeHtml(item.notes)}</div>` : '';
-          div.innerHTML = `
-            <div class="event-top">
-              <div class="event-title">${escapeHtml(item.title)}</div>
-              <span class="pill ${item.hasConflict ? 'conflict' : 'ok'}">${item.hasConflict ? '⚠ Conflito' : '✓ Ok'}</span>
-            </div>
-            <div class="event-meta">
-              <div class="row"><strong>Horário</strong> ${item.start} – ${item.end}</div>
-              <div class="row"><strong>Responsável</strong> ${escapeHtml(item.responsavel || '—')}</div>
-            </div>
-            ${notesHtml}
-          `;
-          schedule.appendChild(div);
-        });
-      }
-
-      const tbody = $('listBody');
-      tbody.innerHTML = '';
-      all.forEach(item => {
-        const tr = document.createElement('tr');
-        if (item.hasConflict) tr.className = 'row-conflict';
-        tr.innerHTML = `
-          <td>${formatDateBR(item.date)}${item.hasConflict ? '<span class="conflict-badge">conflito</span>' : ''}</td>
-          <td>${item.start} – ${item.end}</td>
-          <td>${escapeHtml(item.responsavel || '—')}</td>
-          <td>${escapeHtml(item.title)}</td>
-          <td>
-            <button class="mini-btn btn-edit" data-edit="${item.id}">Editar</button>
-            <button class="mini-btn btn-delete" data-delete="${item.id}">Excluir</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.querySelectorAll('[data-edit]').forEach(btn =>
-        btn.addEventListener('click', () => editBooking(btn.getAttribute('data-edit')))
-      );
-      document.querySelectorAll('[data-delete]').forEach(btn =>
-        btn.addEventListener('click', () => deleteBooking(btn.getAttribute('data-delete')))
-      );
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
-    }
-
-    function validateForm(data) {
-      if (!data.title || !data.date || !data.start || !data.end) {
-        showNotice('Preencha título, data, hora de início e hora de fim.', 'err');
-        return false;
-      }
-      if (parseMinutes(data.end) <= parseMinutes(data.start)) {
-        showNotice('A hora de fim deve ser maior que a hora de início.', 'err');
-        return false;
-      }
-      return true;
-    }
-
-    function saveBooking() {
-      const data = {
-        id: editingId || crypto.randomUUID(),
-        title: fields.title.value.trim(),
-        responsavel: fields.responsavel.value.trim(),
-        date: fields.date.value,
-        start: fields.start.value,
-        end: fields.end.value,
-        notes: fields.notes.value.trim()
-      };
-      if (!validateForm(data)) return;
-
-      if (editingId) {
-        bookings = bookings.map(b => b.id === editingId ? data : b);
-      } else {
-        bookings.push(data);
-      }
-      saveData(bookings);
-      const tested = computeConflicts(bookings);
-      const savedItem = tested.find(i => i.id === data.id);
-      if (savedItem?.hasConflict) {
-        showNotice('Reserva salva, mas há sobreposição de horário. Marcada em vermelho.', 'warn');
-      } else {
-        showNotice('Reserva salva com sucesso!', 'ok');
-      }
-      $('viewDate').value = data.date;
-      clearForm();
-      render();
-    }
-
-    function editBooking(id) {
-      const item = bookings.find(b => b.id === id);
-      if (!item) return;
-      editingId = id;
-      $('formTitle').textContent = 'Editar reserva';
-      fields.title.value = item.title;
-      fields.responsavel.value = item.responsavel;
-      fields.date.value = item.date;
-      fields.start.value = item.start;
-      fields.end.value = item.end;
-      fields.notes.value = item.notes;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteBooking(id) {
-      const item = bookings.find(b => b.id === id);
-      if (!item) return;
-      if (!confirm(`Excluir a reserva "${item.title}" em ${formatDateBR(item.date)}?`)) return;
-      bookings = bookings.filter(b => b.id !== id);
-      saveData(bookings);
-      showNotice('Reserva excluída.', 'ok');
-      render();
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'agenda-sala-reuniao.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    function importData(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (!Array.isArray(data)) throw new Error();
-          bookings = data.map(item => ({
-            id: item.id || crypto.randomUUID(),
-            title: item.title || '',
-            responsavel: item.responsavel || '',
-            date: item.date || '',
-            start: item.start || '',
-            end: item.end || '',
-            notes: item.notes || ''
-          }));
-          saveData(bookings);
-          showNotice('Agenda importada com sucesso!', 'ok');
-          render();
-        } catch {
-          showNotice('Arquivo inválido. Importe um JSON exportado por esta agenda.', 'err');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function changeDay(delta) {
-      const cur = new Date(($('viewDate').value || todayISO()) + 'T00:00:00');
-      cur.setDate(cur.getDate() + delta);
-      const y = cur.getFullYear();
-      const m = String(cur.getMonth() + 1).padStart(2, '0');
-      const d = String(cur.getDate()).padStart(2, '0');
-      $('viewDate').value = `${y}-${m}-${d}`;
-      render();
-    }
-
-    $('saveBtn').addEventListener('click', saveBooking);
-    $('clearBtn').addEventListener('click', clearForm);
-    $('todayBtn').addEventListener('click', () => { $('viewDate').value = todayISO(); render(); });
-    $('viewDate').addEventListener('change', render);
-    $('prevDayBtn').addEventListener('click', () => changeDay(-1));
-    $('nextDayBtn').addEventListener('click', () => changeDay(1));
-    $('exportBtn').addEventListener('click', exportData);
-    $('importFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) importData(file);
-      e.target.value = '';
-    });
-
-    $('viewDate').value = todayISO();
-    clearForm();
-    render();
-  </script>
-</body>
-</html>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// 🔴 COLE SUA CONFIG AQUI
+const firebaseConfig = {
+  apiKey: "SUA_KEY",
+  authDomain: "SEU_DOMINIO",
+  projectId: "SEU_PROJECT_ID",
+  storageBucket: "SEU_BUCKET",
+  messagingSenderId: "SEU_ID",
+  appId: "SEU_APP_ID"
+};
+
+// 🔥 FIREBASE
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const colRef = collection(db, "reservas");
+
+// 🔧 VARIÁVEIS
+let bookings = [];
+let editingId = null;
+
+const $ = (id) => document.getElementById(id);
+
+const fields = {
+  title: $("title"),
+  responsavel: $("responsavel"),
+  date: $("date"),
+  start: $("start"),
+  end: $("end"),
+  notes: $("notes")
+};
+
+// 🔁 CARREGAR DADOS
+async function loadBookings() {
+  const snapshot = await getDocs(colRef);
+  bookings = snapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+  render();
+}
+
+// 💾 SALVAR
+async function saveBooking() {
+  const data = {
+    title: fields.title.value,
+    responsavel: fields.responsavel.value,
+    date: fields.date.value,
+    start: fields.start.value,
+    end: fields.end.value,
+    notes: fields.notes.value
+  };
+
+  if (!data.title || !data.date || !data.start || !data.end) {
+    alert("Preencha os campos obrigatórios");
+    return;
+  }
+
+  if (editingId) {
+    await updateDoc(doc(db, "reservas", editingId), data);
+    editingId = null;
+  } else {
+    await addDoc(colRef, data);
+  }
+
+  clearForm();
+  loadBookings();
+}
+
+// ❌ EXCLUIR
+async function deleteBooking(id) {
+  await deleteDoc(doc(db, "reservas", id));
+  loadBookings();
+}
+
+// ✏️ EDITAR
+function editBooking(id) {
+  const item = bookings.find(b => b.id === id);
+  editingId = id;
+
+  fields.title.value = item.title;
+  fields.responsavel.value = item.responsavel;
+  fields.date.value = item.date;
+  fields.start.value = item.start;
+  fields.end.value = item.end;
+  fields.notes.value = item.notes;
+}
+
+// 🧹 LIMPAR FORM
+function clearForm() {
+  editingId = null;
+  Object.values(fields).forEach(f => f.value = "");
+}
+
+// ===============================
+// 🔥 SUA LÓGICA ORIGINAL (MANTIDA)
+// ===============================
+
+// ⏱ converter hora
+function parseMinutes(time) {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+// ⚠️ detectar conflito
+function overlaps(a, b) {
+  if (a.date !== b.date) return false;
+  return parseMinutes(a.start) < parseMinutes(b.end) &&
+         parseMinutes(a.end) > parseMinutes(b.start);
+}
+
+// ⚠️ marcar conflitos
+function computeConflicts(items) {
+  return items.map(item => ({
+    ...item,
+    hasConflict: items.some(other =>
+      other.id !== item.id && overlaps(item, other)
+    )
+  }));
+}
+
+// 🔄 render simples (lista)
+function render() {
+  const list = document.getElementById("listBody");
+  list.innerHTML = "";
+
+  const data = computeConflicts(bookings);
+
+  data.forEach(item => {
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${item.date}</td>
+      <td>${item.start} - ${item.end}</td>
+      <td>${item.responsavel}</td>
+      <td>${item.title} ${item.hasConflict ? "⚠️" : ""}</td>
+      <td>
+        <button onclick="editBooking('${item.id}')">Editar</button>
+        <button onclick="deleteBooking('${item.id}')">Excluir</button>
+      </td>
+    `;
+
+    list.appendChild(tr);
+  });
+}
+
+// 🌍 deixar funções globais (HTML usa onclick)
+window.editBooking = editBooking;
+window.deleteBooking = deleteBooking;
+
+// ⚡ EVENTOS
+$("saveBtn").onclick = saveBooking;
+
+// 🚀 INICIAR
+loadBookings();
+
+</script>
